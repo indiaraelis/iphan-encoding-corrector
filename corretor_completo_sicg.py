@@ -24,6 +24,7 @@ import re
 def fix_encoding_issues(text):
     """
     Corrige problemas de codificação em texto
+    Versão abrangente baseada nos problemas identificados nos dados SICG
     
     Argumentos:
     text: Texto a ser corrigido (string)
@@ -35,59 +36,230 @@ def fix_encoding_issues(text):
         return text
     
     text_str = str(text)
+    
+    # Aplica correções sequenciais para evitar conflitos de caracteres especiais
     result = text_str
     
-    # Remove caracteres de controle invisíveis
+    # Remove caracteres de controle invisíveis primeiro
     result = result.replace(chr(141), '')
     result = result.replace(chr(157), '')
     result = result.replace(chr(173), '')
     result = result.replace(chr(8364), '')
+    result = result.replace(chr(160), ' ')
+    result = result.replace(chr(8194), ' ')
+    result = result.replace(chr(8195), ' ')
+    result = result.replace(chr(8201), ' ')
     
-    # Correções específicas para padrões À (A grave maiúsculo)
-    result = result.replace('À€', 'à')      # À + euro vira à
-    result = result.replace('À‰', 'É')      # À + caractere especial vira É
-    result = result.replace('Àº', 'º')      # À + º vira º
-    result = result.replace('Àntegro', 'Íntegro')  # Palavra íntegro
+    # Problemas críticos identificados nos dados SICG
+    result = result.replace('À‰', 'É')               # À‰rica → Érica
+    result = result.replace('À€', 'à')               # À€ Praça → à Praça
+    result = result.replace('Àntegro', 'Íntegro')    # Àntegro → Íntegro
+    result = result.replace('Ãntegro', 'Íntegro')    # Ãntegro → Íntegro
+    result = result.replace('FamÃlia', 'Família')    # FamÃlia → Família
+    result = result.replace('caracterÃstica', 'característica')
+    result = result.replace('caracterÃsticas', 'características')  
+    result = result.replace('fÃsicas', 'físicas')
+    result = result.replace('PrÃncipes', 'Príncipes')
+    result = result.replace('OvÃdio', 'Ovídio')
+    result = result.replace('ConstruÃda', 'Construída')
+    result = result.replace('construÃdo', 'construído')
+    result = result.replace('LuÃs', 'Luís')
+    result = result.replace('PolÃcia', 'Polícia')
+    result = result.replace('Ãntegras', 'íntegras')
     
-    # Correções para padrões Â (A circunflexo)
-    result = result.replace('Âº', 'º')      # Â + º vira º
-    result = result.replace('Â€', '€')      # Â + euro vira euro
-    result = result.replace('Â ', ' ')      # Â + espaço vira espaço
+    # Correções específicas baseadas na análise completa do dataset
+    # Nomes de lugares e pessoas mais comuns
+    result = result.replace('FlorianÃ³polis', 'Florianópolis')
+    result = result.replace('BiguaÃ§u', 'Biguaçu')
+    result = result.replace('ItaiÃ³polis', 'Itaiópolis')
+    result = result.replace('JaraguÃ¡', 'Jaraguá')
+    result = result.replace('SÃ£o', 'São')
+    result = result.replace('TimbÃ³', 'Timbó')
+    result = result.replace('AntÃ´nio', 'Antônio')
+    result = result.replace('GetÃºlio', 'Getúlio')
+    result = result.replace('JoÃ£o', 'João')
+    result = result.replace('JosÃ©', 'José')
+    result = result.replace('JerÃ´nimo', 'Jerônimo')
+    result = result.replace('RepÃºblica', 'República')
+    result = result.replace('RibeirÃ£o', 'Ribeirão')
+    result = result.replace('VigÃ¡rio', 'Vigário')
+    result = result.replace('VoluntÃ¡rio', 'Voluntário')
+    result = result.replace('AmÃ©rica', 'América')
+    result = result.replace('CÃ³rdova', 'Córdova')
+    result = result.replace('CÃ´nego', 'Cônego')
+    result = result.replace('HippÃ³lito', 'Hippólito')
+    result = result.replace('SÃ¡lles', 'Salles')
+    result = result.replace('MagalhÃ£es', 'Magalhães')
+    result = result.replace('BarÃ£o', 'Barão')
+    result = result.replace('LourenÃ§o', 'Lourenço')
+    result = result.replace('GonÃ§alves', 'Gonçalves')
+    result = result.replace('RosÃ¡rio', 'Rosário')
     
-    # Correções para padrões Ã (A til) - mais comuns
-    result = result.replace('Ã¡', 'á')      # á
-    result = result.replace('Ã£', 'ã')      # ã
-    result = result.replace('Ã§', 'ç')      # ç
-    result = result.replace('Ã©', 'é')      # é
-    result = result.replace('Ãª', 'ê')      # ê
-    result = result.replace('Ã­', 'í')      # í
-    result = result.replace('Ã³', 'ó')      # ó
-    result = result.replace('Ãº', 'ú')      # ú
-    result = result.replace('Ã ', 'à')      # à
-    result = result.replace('Ã¨', 'è')      # è
-    result = result.replace('Ã¬', 'ì')      # ì
-    result = result.replace('Ã²', 'ò')      # ò
-    result = result.replace('Ã¹', 'ù')      # ù
-    result = result.replace('Ã±', 'ñ')      # ñ
-    result = result.replace('Ã‰', 'É')      # É
-    result = result.replace('Ã"', 'Ó')      # Ó
+    # Palavras técnicas e tipos de bens comuns
+    result = result.replace('EdificaÃ§Ã£o', 'Edificação')
+    result = result.replace('ImÃ³vel', 'Imóvel')
+    result = result.replace('PraÃ§a', 'Praça')
+    result = result.replace('HerbÃ¡rio', 'Herbário')
+    result = result.replace('HistÃ³rico', 'Histórico')
+    result = result.replace('HIstÃ³rico', 'Histórico')  # Variação com maiúscula
+    result = result.replace('ColÃ©gio', 'Colégio')
+    result = result.replace('EscritÃ³rio', 'Escritório')
+    result = result.replace('DepÃ³sito', 'Depósito')
+    result = result.replace('cemitÃ©rio', 'cemitério')
+    result = result.replace('AtÃ©', 'Até')
+    result = result.replace('atÃ©', 'até')
+    result = result.replace('TÃ©rreo', 'Térreo')
+    result = result.replace('SÃ­tio', 'Sítio')
+    result = result.replace('prÃ³ximo', 'próximo')
+    result = result.replace('PrÃ³ximo', 'Próximo')
+    result = result.replace('NÃºcleo', 'Núcleo')
+    result = result.replace('PaixÃ£o', 'Paixão')
     
-    # Outros padrões de Â problemáticos
-    result = result.replace('Â¡', '¡')
-    result = result.replace('Â¢', '¢')
-    result = result.replace('Â£', '£')
+    # Estados e condições
+    result = result.replace('PÃ©ssimo', 'Péssimo')
+    result = result.replace('PÃºblico', 'Público')
+    result = result.replace('nÃ£o', 'não')
+    result = result.replace('conservaÃ§Ã£o', 'conservação')
+    result = result.replace('preservaÃ§Ã£o', 'preservação')
+    result = result.replace('tambÃ©m', 'também')
+    
+    # Bairros e localidades específicas
+    result = result.replace('AlianÃ§a', 'Aliança')
+    result = result.replace('BalneÃ¡rio', 'Balneário')
+    result = result.replace('ConceiÃ§Ã£o', 'Conceição')
+    result = result.replace('ParaguaÃ§Ãº', 'Paraguaçu')
+    result = result.replace('Ãœecker', 'Üecker')  # Nome alemão
+    result = result.replace('MÃ¼ller', 'Müller')  # Nome alemão comum
+    result = result.replace('KÃ¶hler', 'Köhler')  # Nome alemão
+    result = result.replace('BÃ¼ttner', 'Büttner')  # Nome alemão
+    
+    # Termos históricos e técnicos
+    result = result.replace('sÃ©culo', 'século')
+    result = result.replace('histÃ³rico', 'histórico')
+    result = result.replace('eclÃ©tica', 'eclética')
+    result = result.replace('edificaÃ§Ã£o', 'edificação')
+    result = result.replace('edificaÃ§Ãµes', 'edificações')
+    result = result.replace('ampliaÃ§Ãµes', 'ampliações')
+    result = result.replace('alteraÃ§Ãµes', 'alterações')
+    result = result.replace('forÃ§a', 'força')
+    result = result.replace('quilÃ´metros', 'quilômetros')
+    result = result.replace('agrÃ­cola', 'agrícola')
+    result = result.replace('ImigraÃ§Ã£o', 'Imigração')
+    result = result.replace('inscriÃ§Ã£o', 'inscrição')
+    result = result.replace('perÃ­metro', 'perímetro')
+    result = result.replace('perÃ­odo', 'período')
+    result = result.replace('diÃ¡rias', 'diárias')
+    result = result.replace('imÃ³vel', 'imóvel')
+    result = result.replace('Ã¢mbito', 'âmbito')
+    result = result.replace('sÃ³tÃ£o', 'sótão')
+    
+    # Termos de acesso e localização
+    result = result.replace('acessÃ­vel', 'acessível')
+    result = result.replace('estÃ¡', 'está')
+    result = result.replace('fÃ¡cil', 'fácil')
+    result = result.replace('importÃ¢ncia', 'importância')
+    result = result.replace('pÃ©', 'pé')
+    result = result.replace('veÃ­culo', 'veículo')
+    result = result.replace('EndereÃ§o', 'Endereço')
+    result = result.replace('ExpedicionÃ¡rio', 'Expedicionário')
+    result = result.replace('inÃ­cio', 'início')
+    result = result.replace('penÃºltima', 'penúltima')
+    result = result.replace('ClÃnica', 'Clínica')
+    result = result.replace('clÃnica', 'clínica')
+    
+    # Correções para caracteres únicos problemáticos
+    result = result.replace('â€', '"')   # Aspas problemáticas
+    result = result.replace('Pinheirinhoâ€,', 'Pinheirinho",')
+    
+    result = result.replace('nÂº', 'nº')             # nÂº → nº
+    result = result.replace('Ã ', 'à ')              # Ã + espaço → à
+    result = result.replace('À ', 'à ')              # À + espaço → à
+    result = result.replace('Àº', 'º')               # À + º → º
+    result = result.replace('ItajaÃ', 'Itajaí')      # Nome de cidade
+    
+    # Acentos básicos - padrão Ã + caractere (mais comuns)
+    result = result.replace('Ã¡', 'á')
+    result = result.replace('Ã£', 'ã')
+    result = result.replace('Ã§', 'ç')
+    result = result.replace('Ã©', 'é')
+    result = result.replace('Ãª', 'ê')
+    result = result.replace('Ã­', 'í')
+    result = result.replace('Ã³', 'ó')
+    result = result.replace('Ãº', 'ú')
+    result = result.replace('Ã¨', 'è')
+    result = result.replace('Ã¬', 'ì')
+    result = result.replace('Ã²', 'ò')
+    result = result.replace('Ã¹', 'ù')
+    result = result.replace('Ã±', 'ñ')
+    result = result.replace('Ã¢', 'â')
+    result = result.replace('Ã´', 'ô')
+    result = result.replace('Ãµ', 'õ')
+    result = result.replace('Ã¤', 'ä')
+    result = result.replace('Ã¶', 'ö')
+    result = result.replace('Ã¼', 'ü')
+    result = result.replace('Ã¥', 'å')
+    result = result.replace('Ã¦', 'æ')
+    result = result.replace('Ã«', 'ë')
+    result = result.replace('Ã®', 'î')
+    result = result.replace('Ã¯', 'ï')
+    result = result.replace('Ã°', 'ð')
+    result = result.replace('Ã¸', 'ø')
+    result = result.replace('Ã»', 'û')
+    result = result.replace('Ã½', 'ý')
+    result = result.replace('Ã¾', 'þ')
+    result = result.replace('Ã¿', 'ÿ')
+    
+    # Maiúsculas acentuadas
+    result = result.replace('Ã‰', 'É')
+    result = result.replace('Ã"', 'Ó')
+    result = result.replace('Ã‡', 'Ç')
+    result = result.replace('Ã†', 'Æ')
+    result = result.replace('Ã„', 'Ä')
+    result = result.replace('Ã…', 'Å')
+    
+    # Padrões Â problemáticos
+    result = result.replace('Âº', 'º')
+    result = result.replace('Âª', 'ª')
     result = result.replace('Â§', '§')
     result = result.replace('Â©', '©')
-    result = result.replace('Âª', 'ª')
     result = result.replace('Â®', '®')
     result = result.replace('Â°', '°')
+    result = result.replace('Â±', '±')
     result = result.replace('Â²', '²')
     result = result.replace('Â³', '³')
+    result = result.replace('Â´', '´')
     result = result.replace('Âµ', 'µ')
+    result = result.replace('Â¶', '¶')
+    result = result.replace('Â·', '·')
+    result = result.replace('Â¸', '¸')
     result = result.replace('Â¹', '¹')
     result = result.replace('Â»', '»')
     result = result.replace('Â¼', '¼')
     result = result.replace('Â½', '½')
+    result = result.replace('Â¾', '¾')
+    result = result.replace('Â¿', '¿')
+    result = result.replace('Â¡', '¡')
+    result = result.replace('Â¢', '¢')
+    result = result.replace('Â£', '£')
+    result = result.replace('Â¤', '¤')
+    result = result.replace('Â¥', '¥')
+    result = result.replace('Â¦', '¦')
+    result = result.replace('Â¨', '¨')
+    result = result.replace('Â«', '«')
+    result = result.replace('Â¬', '¬')
+    result = result.replace('Â¯', '¯')
+    result = result.replace('Â€', '€')
+    result = result.replace('Â ', ' ')
+
+    
+    # Remove outros caracteres de controle problemáticos (0-31 exceto 9,10,13)
+    control_chars = [chr(i) for i in range(0, 32) if i not in [9, 10, 13]]
+    for char in control_chars:
+        result = result.replace(char, '')
+    
+    # Correções finais de múltiplos espaços
+    result = re.sub(r'\s+', ' ', result)  # Múltiplos espaços → espaço único
+    result = result.strip()               # Remove espaços do início/fim
     
     return result
 
